@@ -2,7 +2,7 @@
 
 ## String literal
 1. String a = "ABC" // a stores the reference to the "ABC" object.
-   String b = a
+    - String b = a
     - In literals, we directly provide the String value in double quotes.
 3. a =  a + 'D' 
     - It will create the new String as "ABCD" and a will now refer to new Object.
@@ -10,6 +10,9 @@
     print(b) // "ABC"  
     print(a) // "ABCD"
 ```
+- When you say a changed -> The value you get by accessing a changed.
+- But the original String object's content did NOT change. The variable a simply started referring to a different object.
+
 <img width="901" height="190" alt="image" src="https://github.com/user-attachments/assets/ef79ee09-69f6-4d7b-8de3-8d1aa11e8ba5" />
 
 
