@@ -1,10 +1,17 @@
 # Why is String Immutable in Java?
 
 ## String literal
-1. String a = "ABC" 
-    - In literals, we directly provide the String value in double quotes
-2. a =  a + 'D' 
-    - It will create the new String as "ABCD" and a will remain same.
+1. String a = "ABC" // a stores the reference to the "ABC" object.
+   String b = a
+    - In literals, we directly provide the String value in double quotes.
+3. a =  a + 'D' 
+    - It will create the new String as "ABCD" and a will now refer to new Object.
+```
+    print(b) // "ABC"  
+    print(a) // "ABCD"
+```
+<img width="901" height="190" alt="image" src="https://github.com/user-attachments/assets/ef79ee09-69f6-4d7b-8de3-8d1aa11e8ba5" />
+
 
 ## Reason why string immutable ?
 ### 1. Security
@@ -62,8 +69,14 @@ String t = new String("ABC");
 3. If need to reuse the literal for this category - we can use intern().
 ```
     String r = s.intern() // checks the String Pool for "ABC"
-
     if(s==r)  // true
     if(s.equals(r)) //true
 ```
 
+# Benefits of String Pool
+
+1. Less Memory Usage – Avoids creating duplicate String objects for identical literals.
+
+2. Reusability – Multiple reference variables can refer to the same String object.
+
+3. Performance Improvement – Reduces unnecessary object creation and memory allocation overhead.
