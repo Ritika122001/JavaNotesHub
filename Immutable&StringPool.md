@@ -1,10 +1,12 @@
 # Why is String Immutable in Java?
 
 ## String literal
-1. String a = "ABC" // a stores the reference to the "ABC" object.
-    - String b = a
-    - In literals, we directly provide the String value in double quotes.
-3. a =  a + 'D' 
+```
+   String a = "ABC" // a stores the reference to the "ABC" object.
+   String b = a
+```
+1. In literals, we directly provide the String value in double quotes.
+2. a =  a + 'D' 
     - It will create the new String as "ABCD" and a will now refer to new Object.
 ```
     print(b) // "ABC"  
@@ -12,6 +14,8 @@
 ```
 - When you say a changed -> The value you get by accessing a changed.
 - But the original String object's content did NOT change. The variable a simply started referring to a different object.
+- String immutability means that once a String object is created, its character content cannot be modified.
+- It does NOT mean that a String reference variable cannot point to another object.
 
 <img width="901" height="190" alt="image" src="https://github.com/user-attachments/assets/ef79ee09-69f6-4d7b-8de3-8d1aa11e8ba5" />
 
@@ -42,7 +46,7 @@ Therefore, because Strings are immutable, their content and hashcode remain unch
 
 # String Pool
 
-String Pool is the storage area in Java Heap memory where String literals are maintained.
+String Pool is the special pool maintained within the Java Heap memory where String literals are maintained.
 
 If the same String literal is already present in the String Pool, Java reuses the existing object instead of creating a new one.
 
@@ -57,6 +61,8 @@ If the same String literal is already present in the String Pool, Java reuses th
     if(s == t)       // true (same memory reference)
     if(s.equals(t))  // true (content comparison)
 ```
+<img width="945" height="628" alt="image" src="https://github.com/user-attachments/assets/9e17fe81-7fd0-409b-82a0-5d5c60846d0e" />
+
 ### 2. String created using new keyword
 
 String s = new String("ABC");
@@ -69,12 +75,22 @@ String t = new String("ABC");
     if(s == t)       // false (different memory references)
     if(s.equals(t))  // true (content comparison)
 ```
-3. If need to reuse the literal for this category - we can use intern().
+3. intern() returns the canonical pooled reference (returns a reference to that object) . If an equal String is already in the pool, it returns that existing reference; otherwise, it adds a canonical entry.
 ```
-    String r = s.intern() // checks the String Pool for "ABC"
-    if(s==r)  // true
-    if(s.equals(r)) //true
+String s = new String("ABC");
+String t = new String("ABC");
+
+String r = s.intern();
+
+System.out.println(s == r);       // false
+System.out.println(s.equals(r));  // true
+
+String x = "ABC";
+
+System.out.println(x == r);       // true
 ```
+<img width="977" height="645" alt="image" src="https://github.com/user-attachments/assets/5f64d86d-7de7-4c9f-bc9a-62a61189d633" />
+
 
 # Benefits of String Pool
 
