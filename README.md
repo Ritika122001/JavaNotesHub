@@ -17,6 +17,23 @@ This repository is my personal knowledge base where I document concepts I learn.
 - 📐 System Design
 - 💡 Design Patterns
 
+## Notes by Topic
+
+### String
+
+- [String immutability and the String Pool](String/Immutable%26StringPool.md)
+- [StringBuilder vs StringBuffer](String/StringBufferVsStringBuilder.md)
+
+### Collections
+
+- [HashMap internals](Collections/HashMap.md)
+- [ConcurrentHashMap](Collections/ConcurrentHashMap.md)
+- [equals() and hashCode() contract](Collections/Equals%26HashCode.md)
+
+### Java Basics
+
+- [final vs finally vs finalize](Java-Basics/finalfinallyfinalize.md)
+
 ### Purpose
 
 The goal of this repository is to:
