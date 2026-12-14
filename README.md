@@ -33,7 +33,7 @@ This repository is my personal knowledge base where I document concepts I learn.
 ### Java Basics
 
 - [final vs finally vs finalize](Java-Basics/finalfinallyfinalize.md)
-- [Memory Leak](Java-Basics/Memory%26Leak.md)
+- [Memory Leak](Java-Basics/MemoryLeak.md)
 
 
 ### Purpose
