@@ -1,88 +1,184 @@
 # Memory Leak in Java
 
-## What is a Memory Leak?
+## Memory Leak in Java
 
-A memory leak occurs when objects that are no longer needed remain reachable in an application. The Garbage Collector (GC) can only collect objects that are unreachable from GC Roots, so objects that are still referenced cannot be collected.
+A memory leak occurs when objects are no longer needed by the
+application but are still reachable through references somewhere in the
+code.
 
-## ArrayList Example
+The Garbage Collector (GC) removes objects that are unreachable from GC
+Roots. It cannot remove objects that are still reachable, even if the
+application no longer needs them.
 
-An object added to a list remains reachable through that list, even after another reference to it is set to `null`:
+## Example
 
-```java
-List<Object> list = new ArrayList<>();
+### Step 1: Creating an object and adding it to an ArrayList
 
-Object obj = new Object();
-list.add(obj);
-obj = null;
-```
+<img width="1643" height="481" alt="image" src="https://github.com/user-attachments/assets/e24f355b-c77b-4334-94c1-2ce211a90891" />
 
-Although `obj` is now `null`, the object is still reachable through `list` and cannot be collected while that reference remains. This can cause increased memory usage, reduced performance, more frequent GC activity, and eventually an `OutOfMemoryError` (OOME).
 
-## Common Causes and Fixes
+1.  `obj` is created in heap memory.
+2.  An `ArrayList` is created in heap memory, and the reference variable
+    `list` points to it.
+3.  When we add `obj` to the list using `list.add(obj)`, the ArrayList
+    stores the reference of `obj` in its internal array. For example,
+    `list.get(0)` returns the stored object reference.
 
-### Static Collections
+### Step 2: When `obj` is assigned `null`
+<img width="875" height="423" alt="image" src="https://github.com/user-attachments/assets/dba793c2-5f65-4b27-8496-5a80a48eed4b" />
 
-A static collection can retain objects after local references go out of scope. For example, a static employee list continues to hold its employees until those references are removed:
 
-```java
-private static final List<Employee> employees = new ArrayList<>();
+1.  When `obj = null` is executed, the local reference variable `obj` no
+    longer points to the object.
+2.  However, the ArrayList still holds a reference to that object.
+3.  If the list is still reachable, the object inside it is also
+    reachable. Therefore, GC cannot collect that object.
 
-void addEmployee(Employee employee) {
-    employees.add(employee);
-}
-```
+This can lead to increased memory consumption, decreased performance,
+frequent garbage collection, and eventually an `OutOfMemoryError`.
 
-Clear the collection when its contents are no longer needed:
+## Causes and Fixes of Memory Leaks
 
-```java
+### 1. Static Collections
+
+Static variables belong to the class rather than individual objects.
+A static collection that keeps adding elements without timely removal
+can lead to a memory leak. Even if we don't need those objects anymore,
+they remain reachable through the static collection.
+
+<img width="1507" height="396" alt="image" src="https://github.com/user-attachments/assets/bee71c41-f7de-48df-9181-d31a7ff2f94e" />
+<img width="782" height="380" alt="image" src="https://github.com/user-attachments/assets/59bb7149-760e-4aa1-b0cb-698221b37e88" />
+
+
+At the end of the method, local variables `e1` and `e2` go out of scope.
+Their stack frame is removed when the method finishes.
+
+Even though `e1` and `e2` are no longer available, the ArrayList still
+holds their references. Because `employees` is static, the list remains
+reachable through the class's static state.
+
+
+
+Therefore, Employee 101 and Employee 102 are still reachable, and GC
+cannot collect them.
+
+**Suggested fix:**
+
+``` java
 employees.clear();
 ```
 
-### Unclosed Resources
+This removes the references to the elements from the ArrayList. If no
+other references to the Employee objects exist, they become eligible for
+garbage collection.
 
-Forgetting to close a resource such as a `FileInputStream` can retain resources:
+### 2. Unclosed Resources
 
-```java
-FileInputStream input = new FileInputStream("data.txt");
+1.  Resources such as database connections and file streams consume
+    system resources and may also retain memory.
+2.  Suppose you open a file, read it, and forget to close it. The file
+    resource might remain open, consuming operating-system resources.
+
+**Example:**
+
+``` java
+FileInputStream fis = new FileInputStream("data.txt");
+
+// Read file
+
+// Forgot to close fis!
 ```
 
-Use try-with-resources to close it automatically:
+**Suggested fix: Use try-with-resources.**
 
-```java
-try (FileInputStream input = new FileInputStream("data.txt")) {
-    // Read from the file.
+``` java
+try (FileInputStream fis =
+         new FileInputStream("data.txt")) {
+
+    // Read file
+
 }
 ```
 
-### Improper Caching
+Java automatically closes the resource when the try block finishes.
 
-An unbounded static cache can keep entries in memory indefinitely:
+### 3. Improper Caching
 
-```java
-private static final Map<Integer, Employee> cache = new HashMap<>();
+1.  Caching helps improve application performance by storing frequently
+    accessed data.
+2.  However, an unlimited cache can cause a memory leak.
+
+**Example:**
+
+``` java
+static Map<Integer, Employee> cache = new HashMap<>();
+
+public void addToCache(Employee emp) {
+    cache.put(emp.getId(), emp);
+}
 ```
 
-Limit the cache size and evict older entries, for example by using an LRU (Least Recently Used) eviction policy.
+The cache holds references to Employee objects. If we continuously add
+employees without removing old entries, the cache keeps growing, and GC
+cannot collect those employees while they remain reachable through the
+cache.
 
-### ThreadLocal Values
+**Suggested fixes:**
 
-In a reused thread pool, a thread can retain a `ThreadLocal` value after the work that needed it has finished. Remove the value in a `finally` block:
+-   Use a maximum cache size.
+-   Use eviction policies like LRU (Least Recently Used).
 
-```java
+### 4. ThreadLocal
+
+1.  `ThreadLocal` provides a separate value for each thread.
+2.  Suppose we have a thread pool with multiple worker threads. Each
+    thread stores its own value in `ThreadLocal`.
+3.  After completing a task, a worker thread returns to the thread pool
+    and may be reused for another task.
+4.  However, the previous `ThreadLocal` value might still be associated
+    with that thread. If this happens repeatedly without cleanup, old
+    values can remain retained.
+
+**Example:**
+
+``` java
+public class ThreadExample {
+
+    static ThreadLocal<String> userContext =
+            new ThreadLocal<>();
+
+    public static void main(String[] args) {
+        userContext.set("Ritika");
+    }
+}
+```
+
+**Suggested fix: Always clean up ThreadLocal values.**
+
+``` java
 try {
-    threadLocal.set(value);
-    // Do work.
+    userContext.set("Ritika");
 } finally {
-    threadLocal.remove();
+    userContext.remove();
 }
 ```
 
-## Diagnosing Memory Leaks
+## How to Diagnose Memory Leaks?
 
-Heap dumps can help identify objects that remain reachable and what is retaining them. Useful tools include:
+### 1. Heap Dump
 
-- Eclipse MAT
-- VisualVM
-- JProfiler
-- JConsole
-- Java Flight Recorder
+A heap dump is a snapshot of the JVM heap memory at a particular point
+in time. It contains information about objects in memory, their sizes,
+and their references.
+
+It helps identify which objects are consuming memory and why they are
+still reachable.
+
+### 2. Tools to Identify Memory Leaks
+
+-   **Eclipse MAT:** Analyzes heap dumps.
+-   **VisualVM:** Monitors heap and memory usage.
+-   **JProfiler:** Analyzes memory allocation and object references.
+-   **JConsole:** Monitors JVM memory, threads, and garbage collection.
+-   **Java Flight Recorder (JFR):** Records JVM events, memory
+    allocation, and garbage collection activity.
